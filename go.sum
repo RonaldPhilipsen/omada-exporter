@@ -7,6 +7,8 @@ github.com/RonaldPhilipsen/omada v0.3.0 h1:3cb2J4ZLIfcbypW5POUq3IQbGEPiroQ0yCmtP
 github.com/RonaldPhilipsen/omada v0.3.0/go.mod h1:PmUyMpvdHgBtloNCrV0EtqRTT/AxIrVbGjydIKrZ6NM=
 github.com/RonaldPhilipsen/omada v0.3.1 h1:YKxTHHhDm4fU82/QZkzwOzwA8U1OzJkxB43bJcdzHlI=
 github.com/RonaldPhilipsen/omada v0.3.1/go.mod h1:kRahbaYEKZPa7ceTw132SlCg3mioBf2HDKc4u76lfY0=
+github.com/RonaldPhilipsen/omada v0.4.0 h1:XFLM3FZMAbV9kTjiYxSIRvhJ9Zh4/7EAXOBTi3jDQyY=
+github.com/RonaldPhilipsen/omada v0.4.0/go.mod h1:kRahbaYEKZPa7ceTw132SlCg3mioBf2HDKc4u76lfY0=
 github.com/apapsch/go-jsonmerge/v2 v2.0.0 h1:axGnT1gRIfimI7gJifB699GoE/oq+F2MU7Dml6nw9rQ=
 github.com/apapsch/go-jsonmerge/v2 v2.0.0/go.mod h1:lvDnEdqiQrp0O42VQGgmlKpxL1AP2+08jFMw88y4klk=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
