@@ -1,3 +1,5 @@
+# Forgejo runs this workflow. The push mirror of the repository copies the
+# branches and the tags to GitHub, where GitHub Actions is off.
 name: CI
 
 on:
@@ -7,9 +9,6 @@ on:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
-
-permissions:
-  contents: read
 
 jobs:
   go:
@@ -38,7 +37,7 @@ jobs:
         run: test -z "$(gofmt -l .)"
 
   docker:
-    runs-on: ubuntu-latest
+    runs-on: docker
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
