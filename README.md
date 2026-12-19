@@ -133,3 +133,12 @@ Commit messages use the conventional commit format, because semVersie calculates
 ## Releases
 
 If new commits on `main` produce a new version, GitHub Actions creates a release. The workflow calculates the version from the commit history with semVersie. It builds the image for linux/amd64 and linux/arm64. It pushes only the version tag to GHCR and creates a GitHub release with the release notes.
+
+## Verifying an image
+
+Each released image has a cosign signature, a SLSA provenance attestation and an SPDX SBOM attestation. Cosign uploads them to the public Sigstore transparency log. The public key is `cosign.pub` in this repository. Run these commands with cosign 3:
+
+```sh
+cosign verify --key cosign.pub ghcr.io/ronaldphilipsen/omada-exporter:<version>
+cosign verify-attestation --key cosign.pub --type slsaprovenance1 ghcr.io/ronaldphilipsen/omada-exporter:<version>
+```
