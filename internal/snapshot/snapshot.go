@@ -31,6 +31,10 @@ type Device struct {
 	Status                 *int64
 	UptimeSeconds          *int64
 	UpgradeAvailable       *bool
+	// UplinkMAC and UplinkPort name the switch port that the device uplinks
+	// to. UplinkPort is nil when the controller does not report a port number.
+	UplinkMAC  string
+	UplinkPort *int64
 }
 
 type Port struct {
@@ -53,4 +57,8 @@ type Client struct {
 	UptimeSeconds           *int64
 	TrafficUp, TrafficDown  *int64
 	Activity                *int64
+	// SwitchMAC and SwitchPort name the switch port of a wired client. They
+	// are empty for wireless clients and for clients on a link aggregation.
+	SwitchMAC  string
+	SwitchPort *int64
 }

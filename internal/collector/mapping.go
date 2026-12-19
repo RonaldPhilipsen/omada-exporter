@@ -82,7 +82,24 @@ func mapDevice(d device.DeviceInfo) snapshot.Device {
 			out.UptimeSeconds = &s
 		}
 	}
+	if n, ok := parsePortNumber(str(d.UplinkDevicePort)); ok {
+		out.UplinkMAC = str(d.UplinkDeviceMac)
+		out.UplinkPort = &n
+	}
 	return out
+}
+
+var portNumber = regexp.MustCompile(`^\D*(\d+)\s*$`)
+
+// parsePortNumber reads a port number from text such as "5" or "Port 5".
+// It rejects stack notation such as "1/0/5", which has more than one number.
+func parsePortNumber(s string) (int64, bool) {
+	m := portNumber.FindStringSubmatch(s)
+	if m == nil {
+		return 0, false
+	}
+	n, err := strconv.ParseInt(m[1], 10, 64)
+	return n, err == nil
 }
 
 // speedMbps maps the Omada link speed code to Mbps.
@@ -139,6 +156,9 @@ func mapClient(c client.OpenApiClientInfo) snapshot.Client {
 		out.SSID = str(c.Ssid)
 		out.APName = str(c.ApName)
 		out.RSSI = i64(c.Rssi)
+	} else if c.LagId == nil {
+		out.SwitchMAC = str(c.SwitchMac)
+		out.SwitchPort = i64(c.Port)
 	}
 	return out
 }

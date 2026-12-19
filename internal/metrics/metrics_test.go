@@ -355,3 +355,47 @@ func TestStackedPortsAreDistinctSeries(t *testing.T) {
 		t.Errorf("series with port.unit = %d, want 2", units)
 	}
 }
+
+func TestPoEPeerAttributes(t *testing.T) {
+	snap := fixture()
+	snap.Sites[0].Clients[1].SwitchMAC = "BB"
+	snap.Sites[0].Clients[1].SwitchPort = ptr(int64(1))
+	got, _, _ := collect(t, snap, false)
+	ps := points(got["omada.switch.port.poe.power"])
+	if len(ps) != 1 {
+		t.Fatalf("poe points = %d", len(ps))
+	}
+	name, _ := ps[0].attrs.Value("port.peer.name")
+	mac, _ := ps[0].attrs.Value("port.peer.mac")
+	if name.AsString() != "pc" || mac.AsString() != "c2" {
+		t.Errorf("peer attrs wrong: %v", ps[0].attrs.ToSlice())
+	}
+	// The other port metrics keep their series identity.
+	for _, m := range []string{"omada.switch.port.io", "omada.switch.port.connected", "omada.switch.port.speed"} {
+		for _, p := range points(got[m]) {
+			if k := keys(p.attrs); k["port.peer.name"] || k["port.peer.mac"] {
+				t.Errorf("%s has peer attrs: %v", m, p.attrs.ToSlice())
+			}
+			if _, ok := p.attrs.Value("port.name"); !ok {
+				t.Errorf("%s lost port.name: %v", m, p.attrs.ToSlice())
+			}
+		}
+	}
+}
+
+func TestPoENoPeer(t *testing.T) {
+	stacked := fixture()
+	stacked.Sites[0].Ports[0].Unit = ptr(int64(1))
+	stacked.Sites[0].Clients[1].SwitchMAC = "bb"
+	stacked.Sites[0].Clients[1].SwitchPort = ptr(int64(1))
+	for name, snap := range map[string]*snapshot.Snapshot{"no peer": fixture(), "stacked": stacked} {
+		got, _, _ := collect(t, snap, true)
+		ps := points(got["omada.switch.port.poe.power"])
+		if len(ps) != 1 || ps[0].value != 3.5 {
+			t.Fatalf("%s: poe points = %v", name, ps)
+		}
+		if k := keys(ps[0].attrs); k["port.peer.name"] || k["port.peer.mac"] {
+			t.Errorf("%s: peer attrs present: %v", name, ps[0].attrs.ToSlice())
+		}
+	}
+}

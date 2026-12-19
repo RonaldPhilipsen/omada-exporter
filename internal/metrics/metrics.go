@@ -128,6 +128,7 @@ func Register(m metric.Meter, src func() *snapshot.Snapshot, clientMetrics bool)
 				obsI(o, devUptime, d.UptimeSeconds, a)
 				obsB(o, devUpgrade, d.UpgradeAvailable, a)
 			}
+			peers := site.PortPeers()
 			for _, p := range site.Ports {
 				base := []attribute.KeyValue{sn,
 					attribute.String("switch.mac", p.SwitchMAC),
@@ -147,6 +148,13 @@ func Register(m metric.Meter, src func() *snapshot.Snapshot, clientMetrics bool)
 				obsI(o, portErrs, p.RxErrors, rx)
 				obsI(o, portSpeed, p.SpeedMbps, a)
 				obsB(o, portUp, p.Connected, a)
+				// A stacked port has no peer, because the controller reports
+				// the port of a peer without the stack unit.
+				if peer, ok := peers[snapshot.NewPortKey(p.SwitchMAC, p.Number)]; ok && p.Unit == nil {
+					a = metric.WithAttributes(append(base,
+						attribute.String("port.peer.mac", peer.MAC),
+						attribute.String("port.peer.name", peer.Name))...)
+				}
 				obsF(o, portPoE, p.PoEWatts, a)
 			}
 			var wired, wireless int64

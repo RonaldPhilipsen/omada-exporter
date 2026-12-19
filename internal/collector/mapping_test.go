@@ -194,3 +194,56 @@ func TestMapPortUnit(t *testing.T) {
 		t.Errorf("Unit = %v, want nil", *q.Unit)
 	}
 }
+
+func TestParsePortNumber(t *testing.T) {
+	cases := []struct {
+		in   string
+		want int64
+		ok   bool
+	}{
+		{"5", 5, true},
+		{" 12 ", 12, true},
+		{"Port 5", 5, true},
+		{"Port5", 5, true},
+		{"", 0, false},
+		{"LAG", 0, false},
+		{"1/0/5", 0, false},
+	}
+	for _, c := range cases {
+		got, ok := parsePortNumber(c.in)
+		if ok != c.ok || got != c.want {
+			t.Errorf("parsePortNumber(%q) = %d, %v, want %d, %v", c.in, got, ok, c.want, c.ok)
+		}
+	}
+}
+
+func TestMapDeviceUplink(t *testing.T) {
+	d := mapDevice(device.DeviceInfo{UplinkDeviceMac: ptr("AA-BB"), UplinkDevicePort: ptr("4")})
+	if d.UplinkMAC != "AA-BB" || d.UplinkPort == nil || *d.UplinkPort != 4 {
+		t.Errorf("uplink wrong: %+v", d)
+	}
+	// Without a readable port number, the device has no uplink port.
+	for _, port := range []*string{nil, ptr("1/0/4")} {
+		d := mapDevice(device.DeviceInfo{UplinkDeviceMac: ptr("AA-BB"), UplinkDevicePort: port})
+		if d.UplinkMAC != "" || d.UplinkPort != nil {
+			t.Errorf("uplink for port %v: %+v", port, d)
+		}
+	}
+}
+
+func TestMapClientSwitchPort(t *testing.T) {
+	in := client.OpenApiClientInfo{SwitchMac: ptr("AA-BB"), Port: ptr(int32(3))}
+	c := mapClient(in)
+	if c.SwitchMAC != "AA-BB" || c.SwitchPort == nil || *c.SwitchPort != 3 {
+		t.Errorf("wired client wrong: %+v", c)
+	}
+	lag := in
+	lag.LagId = ptr(int32(1))
+	wireless := in
+	wireless.Wireless = ptr(true)
+	for name, in := range map[string]client.OpenApiClientInfo{"lag": lag, "wireless": wireless} {
+		if c := mapClient(in); c.SwitchMAC != "" || c.SwitchPort != nil {
+			t.Errorf("%s client has a switch port: %+v", name, c)
+		}
+	}
+}

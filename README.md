@@ -63,7 +63,7 @@ The table lists each metric with its OpenTelemetry name and its name in Promethe
 | `omada.switch.port.errors` | counter | `omada_switch_port_errors_total` | port, `direction` |
 | `omada.switch.port.speed` | gauge | `omada_switch_port_speed_Mbit_per_second` | port |
 | `omada.switch.port.connected` | gauge | `omada_switch_port_connected_ratio` | port |
-| `omada.switch.port.poe.power` | gauge | `omada_switch_port_poe_power_watts` | port |
+| `omada.switch.port.poe.power` | gauge | `omada_switch_port_poe_power_watts` | port, peer |
 | `omada.site.clients` | gauge | `omada_site_clients` | `client.connection` |
 | `omada.client.signal.strength` | gauge | `omada_client_signal_strength_dBm` | client |
 | `omada.client.uptime` | gauge | `omada_client_uptime_seconds` | client |
@@ -76,6 +76,7 @@ The attribute groups have these members:
 
 - Device: `device.mac`, `device.name`, `device.model`, `device.type`
 - Port: `switch.mac`, `switch.name`, `port.number`, `port.name`. Ports of a stacked switch also carry `port.unit`, the stack unit number.
+- Peer: `port.peer.mac`, `port.peer.name`. The peer is the Omada device or the wired client that connects to the port.
 - Client: `client.mac`, `client.name`, `client.connection` (`wired` or `wireless`). Wireless clients also carry `client.ssid` and `client.ap.name`.
 
 Prometheus replaces each dot in an attribute name with the `_` character. Examples are `omada_site_name` and `device_name`.
@@ -86,6 +87,8 @@ Note these points about the values:
 - The Omada API reports device uptime as text, for example `10day(s) 23h 51m 36s`. The service parses the text, so `omada.device.uptime` has coarse resolution.
 - The service treats the storage values from the controller as gigabytes and converts them to bytes.
 - If a field is absent from a controller response, the service reports no value. It does not report zero.
+- The peer attributes exist only if the port has exactly one known peer. An Omada device with its uplink on the port wins over wired clients. If the port has two or more devices, or no device and two or more wired clients, the series has no peer attributes. Ports of a stacked switch and clients on a link aggregation never have peer attributes.
+- If the peer of a port changes, `omada.switch.port.poe.power` continues as a new series. The other port metrics do not carry the peer attributes, so their series do not change.
 - `omada.device.upgrade.available` has no value until the first firmware check for the device finishes.
 - Counters carry the value from the controller. If a client reconnects, the controller value can decrease, and the backend treats the decrease as a counter reset.
 - `omada.exporter.scrape.errors` appears after the first scrape error. We tested the other names on Prometheus with a fake Omada server. We did not test this name, so it follows the translation rules only.
