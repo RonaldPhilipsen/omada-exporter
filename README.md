@@ -1,6 +1,6 @@
 # omada-exporter
 
-omada-exporter polls a TP-Link Omada controller and pushes the result as OpenTelemetry metrics. The service is written in Go. It reads the controller through the Omada OpenAPI with the [github.com/RonaldPhilipsen/omada](https://github.com/RonaldPhilipsen/omada) module. The project ships a container image to [GHCR](https://ghcr.io/ronaldphilipsen/omada-exporter) and a Grafana dashboard in `dashboard.json`.
+omada-exporter polls a TP-Link Omada controller and pushes the result as OpenTelemetry metrics. The service is written in Go. It reads the controller through the Omada OpenAPI with the [github.com/RonaldPhilipsen/omada](https://github.com/RonaldPhilipsen/omada) module. The project ships a container image to [GHCR](https://ghcr.io/ronaldphilipsen/omada-exporter) and a Grafana dashboard in `dashboard.json`. A copy is also on `atcr.io/rphilipsen.nl/omada-exporter`; a pull from there needs an AT Protocol login.
 
 The service pushes metrics over OTLP, the OpenTelemetry protocol. It does not serve a scrape endpoint. Any OTLP receiver accepts the metrics. This document uses Prometheus with its OTLP receiver as the example.
 
